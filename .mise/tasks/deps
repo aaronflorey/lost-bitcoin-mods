@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+#MISE description="Fetch BepInEx reference assemblies and restore packages"
+set -euo pipefail
+
+if [[ ! -f "${BEPINEX_DIR}/core/BepInEx.Core.dll" ]]; then
+	if [[ "${BEPINEX_DIR}" != "${MISE_PROJECT_ROOT}/BepInEx" ]]; then
+		echo "No BepInEx install at ${BEPINEX_DIR}" >&2
+		exit 1
+	fi
+	zip="$(mktemp)"
+	trap 'rm -f "${zip}"' EXIT
+	curl -fsSL -o "${zip}" "https://builds.bepinex.dev/projects/bepinex_be/793/BepInEx-Unity.IL2CPP-win-x64-6.0.0-be.793%2Bdbc82f0.zip"
+	echo "5b63d7d0e92a2448ccd13b738ff95ff1cc1026c6d718555d4df8e6c824953ac4  ${zip}" | shasum -a 256 -c -
+	unzip -qo "${zip}" 'BepInEx/*' -d "${MISE_PROJECT_ROOT}"
+fi
+
+dotnet restore

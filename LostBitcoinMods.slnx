@@ -1,0 +1,5 @@
+<Solution>
+  <Folder Name="/mods/">
+    <Project Path="mods/EmptyBackpackKey/EmptyBackpackKey.csproj" />
+  </Folder>
+</Solution>

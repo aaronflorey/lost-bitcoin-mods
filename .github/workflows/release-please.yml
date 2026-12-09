@@ -1,0 +1,48 @@
+name: release-please
+
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release PR and tags
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create tags and releases
+      issues: write # label release PRs
+      pull-requests: write # open release PRs
+    outputs:
+      paths: ${{ steps.release.outputs.paths_released }}
+      all: ${{ toJSON(steps.release.outputs) }}
+    steps:
+      - id: release
+        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+
+  upload:
+    name: Attach DLL to release
+    needs: release-please
+    if: ${{ needs.release-please.outputs.paths != '' && needs.release-please.outputs.paths != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # upload release assets
+    strategy:
+      matrix:
+        path: ${{ fromJSON(needs.release-please.outputs.paths) }}
+    env:
+      MOD_PATH: ${{ matrix.path }}
+      TAG: ${{ fromJSON(needs.release-please.outputs.all)[format('{0}--tag_name', matrix.path)] }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.TAG }}
+          persist-credentials: false
+      - uses: jdx/mise-action@7e2b3c3d1450331892809a84e22e30e3f52c1e92 # v5.5.0
+        with:
+          cache: false
+      - run: mise run build
+      - run: gh release upload "$TAG" "$MOD_PATH/bin/Release/net6.0/$(basename "$MOD_PATH").dll"
+        env:
+          GH_TOKEN: ${{ github.token }}

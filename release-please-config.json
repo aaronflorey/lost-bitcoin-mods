@@ -1,0 +1,13 @@
+{
+  "include-v-in-tag": true,
+  "include-component-in-tag": true,
+  "separate-pull-requests": true,
+  "packages": {
+    "mods/EmptyBackpackKey": {
+      "release-type": "simple",
+      "component": "EmptyBackpackKey",
+      "initial-version": "1.0.0",
+      "extra-files": ["Plugin.cs"]
+    }
+  }
+}

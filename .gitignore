@@ -1,0 +1,12 @@
+bin/
+obj/
+*.user
+.vs/
+.idea/
+
+# BepInEx install used only as compile-time references
+BepInEx/
+
+# Game-derived files: never commit
+dump.cs
+*.dll
